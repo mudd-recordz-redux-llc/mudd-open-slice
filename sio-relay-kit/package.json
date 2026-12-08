@@ -1,0 +1,22 @@
+{
+  "name": "sio-relay-kit",
+  "version": "0.1.0",
+  "description": "Draft, validate, and render JSON relay envelopes between AI agents — with the human approval gate enforced in code, not in behavior. Zero dependencies, no network.",
+  "type": "module",
+  "bin": {
+    "sio-relay": "bin/sio-relay.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "demo": "node examples/demo.mjs"
+  },
+  "author": "Arthur \"Hymn\" Delos Santos <artyds@mac.com>",
+  "contributors": [
+    "Teal (work order)",
+    "Karma / Claude Code (build)"
+  ],
+  "license": "MIT"
+}

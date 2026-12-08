@@ -1,0 +1,350 @@
+<title>Relay Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --paper:#eceae4; --card:#f6f5f1; --sunk:#e3e0d8; --hover:#e8e5dd;
+    --ink:#16191d; --ink-2:#4a4f57; --ink-3:#7b8089;
+    --rule:#d3cfc4; --rule-2:#c2bdaf;
+    --wire:#2d4f6b; --stamp:#9c3b28; --ok:#3f6b4a; --warn:#8a6d1f;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#101316; --card:#171b1f; --sunk:#0b0d10; --hover:#1e242a;
+      --ink:#e6e3db; --ink-2:#a2a7ae; --ink-3:#6f757d;
+      --rule:#272c32; --rule-2:#333941;
+      --wire:#79aed4; --stamp:#d97757; --ok:#7fb98d; --warn:#d4b155;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#101316; --card:#171b1f; --sunk:#0b0d10; --hover:#1e242a;
+    --ink:#e6e3db; --ink-2:#a2a7ae; --ink-3:#6f757d;
+    --rule:#272c32; --rule-2:#333941;
+    --wire:#79aed4; --stamp:#d97757; --ok:#7fb98d; --warn:#d4b155;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  /* ── bar ── */
+  .bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:12px clamp(14px,3vw,24px);background:var(--card);border-bottom:1px solid var(--rule)}
+  .logo{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+  .logo span{color:var(--stamp)}
+  .badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+    border:1px solid var(--rule-2);color:var(--ink-3);padding:2px 7px}
+  .src{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-3)}
+
+  /* ── stat strip ── */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:1px;background:var(--rule);border-bottom:1px solid var(--rule)}
+  .stat{background:var(--card);padding:13px clamp(14px,3vw,24px)}
+  .stat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+  .stat .v{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat.alert .v{color:var(--stamp)}
+  .stat.alert .k{color:var(--stamp)}
+
+  /* ── controls ── */
+  .ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    padding:12px clamp(14px,3vw,24px);border-bottom:1px solid var(--rule);background:var(--sunk)}
+  input[type=search],select{font-family:var(--mono);font-size:12.5px;color:var(--ink);
+    background:var(--card);border:1px solid var(--rule-2);padding:7px 10px}
+  input[type=search]{flex:1;min-width:190px}
+  input:focus-visible,select:focus-visible,button:focus-visible,.row:focus-visible{
+    outline:2px solid var(--stamp);outline-offset:2px}
+  .count{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-left:auto;
+    letter-spacing:.1em;text-transform:uppercase}
+
+  /* ── layout ── */
+  .grid{display:grid;grid-template-columns:1fr;min-height:60vh}
+  @media(min-width:900px){.grid{grid-template-columns:minmax(300px,410px) 1fr}}
+  .list{border-right:1px solid var(--rule);max-height:76vh;overflow-y:auto}
+  @media(max-width:899px){.list{max-height:none;border-right:0;border-bottom:1px solid var(--rule)}}
+
+  .row{display:block;width:100%;text-align:left;background:var(--card);border:0;
+    border-bottom:1px solid var(--rule);border-left:3px solid transparent;
+    padding:13px 16px;cursor:pointer;font:inherit;color:inherit}
+  .row:hover{background:var(--hover)}
+  .row[aria-current=true]{background:var(--hover);border-left-color:var(--stamp)}
+  .row-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px}
+  .row-route{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.04em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row-title{font-weight:600;font-size:14.5px;line-height:1.35;margin-bottom:5px}
+  .row-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+    padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
+  .s-pending{color:var(--ink-3)} .s-received{color:var(--wire)}
+  .s-building{color:var(--warn)} .s-shipped{color:var(--ok)} .s-blocked{color:var(--stamp)}
+  .p0{color:var(--stamp);font-weight:700} .p1{color:var(--wire)} .p2{color:var(--ink-3)}
+  .stall{color:var(--stamp);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+    text-transform:uppercase}
+
+  /* ── detail ── */
+  .detail{padding:clamp(18px,3vw,30px);max-height:76vh;overflow-y:auto}
+  .d-id{font-family:var(--mono);font-size:11px;color:var(--wire);letter-spacing:.05em;
+    word-break:break-all;margin-bottom:14px}
+  .d-route{font-family:var(--mono);font-size:13.5px;margin-bottom:14px;color:var(--ink-2)}
+  .d-route b{color:var(--ink)} .d-route .arw{color:var(--stamp);padding:0 8px}
+  .d-title{font-size:clamp(19px,2.6vw,25px);font-weight:700;letter-spacing:-.015em;
+    margin:0 0 14px;text-wrap:balance}
+  .d-body{color:var(--ink-2);white-space:pre-wrap;margin:0 0 22px;max-width:66ch}
+  h4{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-3);margin:24px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--rule)}
+  .task{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--rule);font-size:14.5px}
+  .task:last-child{border-bottom:0}
+  .task .pr{font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+  .task b{display:block} .task span{color:var(--ink-2);font-size:13.5px}
+
+  .ack{border-left:2px solid var(--rule-2);padding:0 0 16px 16px;position:relative;margin-left:5px}
+  .ack:last-child{padding-bottom:0}
+  .ack::before{content:"";position:absolute;left:-5px;top:6px;width:8px;height:8px;
+    border-radius:50%;background:var(--stamp);border:2px solid var(--paper)}
+  .ack-h{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .ack-who{font-family:var(--mono);font-size:12.5px;font-weight:700}
+  .ack-when{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+  .ack-note{color:var(--ink-2);font-size:14.5px;max-width:64ch}
+  .none{color:var(--ink-3);font-style:italic;font-size:14px}
+
+  pre{font-family:var(--mono);font-size:12px;background:var(--sunk);border:1px solid var(--rule);
+    padding:13px;overflow-x:auto;margin:0;color:var(--ink-2)}
+  .empty{padding:60px 24px;text-align:center;color:var(--ink-3);font-size:15px}
+  .hint{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-3);padding:10px clamp(14px,3vw,24px);border-top:1px solid var(--rule);
+    background:var(--card)}
+</style>
+
+<div class="bar">
+  <span class="logo">RELAY<span>·</span>CONSOLE</span>
+  <span class="badge" id="mode">demo data</span>
+  <span class="src" id="src">no bus connected</span>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="ctrl">
+  <input type="search" id="q" placeholder="search titles, bodies, ack notes, specs…" aria-label="Search envelopes">
+  <select id="fStatus" aria-label="Filter by status"><option value="">all statuses</option></select>
+  <select id="fAgent" aria-label="Filter by agent"><option value="">all agents</option></select>
+  <select id="fPrio" aria-label="Filter by priority">
+    <option value="">all priorities</option><option>P0</option><option>P1</option><option>P2</option>
+  </select>
+  <span class="count" id="count"></span>
+</div>
+
+<div class="grid">
+  <div class="list" id="list" role="listbox" aria-label="Envelopes"></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<div class="hint" id="hint">
+  Connect a live bus: append <code>?api=https://your-host/api/relay</code>
+</div>
+
+<script>
+"use strict";
+
+/* Demo envelopes — replaced entirely when ?api= points at a real bus. */
+const DEMO = [
+  { id:"relay_20260820_planner_builder_migrate", from:"planner", fromTitle:"Planner Agent",
+    to:"builder", toTitle:"Builder Agent", department:"ENGINEERING", priority:"P0", status:"shipped",
+    title:"Migrate the users table",
+    body:"Add an email_verified column and backfill it from legacy_flags.\n\nLegacy rows where the flag is absent should default to false, not null — downstream code branches on the boolean and a null would silently read as unverified anyway. Rollback script is written and tested.",
+    tasks:[{id:"add-column",priority:"P0",title:"Add the column",detail:"email_verified boolean not null default false"},
+           {id:"backfill",priority:"P1",title:"Backfill from legacy_flags",detail:"Set true where legacy_flags & 0x04. Batch at 5k rows to avoid a long lock."}],
+    specs:{table:"users",migration:"migrations/0042_add_email_verified.sql",rollback:"migrations/0042_down.sql",estimated_rows:14203},
+    createdAt:"2026-08-20T09:00:00.000Z", updatedAt:"2026-08-20T09:41:12.000Z",
+    acks:[{at:"2026-08-20T09:04:31.000Z",by:"builder",status:"received",note:"Read. Reviewed the rollback first — it is reversible. Starting on a copy of prod."},
+          {at:"2026-08-20T09:41:12.000Z",by:"builder",status:"shipped",note:"Applied. 14,203 rows backfilled, 3,891 set true. Lock held 1.2s max per batch."}] },
+
+  { id:"relay_20260820_builder_reviewer_ready", from:"builder", fromTitle:"Builder Agent",
+    to:"reviewer", toTitle:"Review Agent", department:"ENGINEERING", priority:"P0", status:"blocked",
+    title:"Migration applied — needs review before prod",
+    body:"The users migration is green on staging.\n\nOne thing I want a second pair of eyes on: the backfill reads legacy_flags bit 0x04, and I inferred that mapping from two call sites rather than from documentation. If that bit means something else, 3,891 accounts get marked verified when they are not. I did not promote to prod.",
+    tasks:[{id:"confirm-bit",priority:"P0",title:"Confirm the 0x04 mapping",detail:"Find an authoritative source. If none exists, sample 20 accounts against the mail provider before promoting."}],
+    specs:{environment:"staging",promoted_to_prod:false,rows_affected:3891,uncertainty:"legacy_flags bit meaning inferred, not documented"},
+    createdAt:"2026-08-20T09:44:00.000Z", updatedAt:"2026-08-20T09:44:00.000Z", acks:[] },
+
+  { id:"relay_20260819_scheduler_planner_nightly", from:"scheduler", fromTitle:"Scheduler",
+    to:"planner", toTitle:"Planner Agent", department:"OPS", priority:"P2", status:"shipped",
+    title:"Nightly reconciliation finished clean",
+    body:"Reconciliation pass over 41,882 records. No drift. Runtime 4m12s, within the usual band.",
+    tasks:[], specs:{records:41882,drift:0,runtime_s:252},
+    createdAt:"2026-08-19T04:00:00.000Z", updatedAt:"2026-08-19T04:04:12.000Z",
+    acks:[{at:"2026-08-19T04:04:12.000Z",by:"planner",status:"shipped",note:"Noted. No action."}] },
+
+  { id:"relay_20260818_reviewer_builder_rollback", from:"reviewer", fromTitle:"Review Agent",
+    to:"builder", toTitle:"Builder Agent", department:"ENGINEERING", priority:"P1", status:"received",
+    title:"Rollback rehearsal requested before any prod migration",
+    body:"Standing request: rehearse the down-migration on a prod-sized copy before promoting anything that touches users. We have been bitten by an untested rollback once already.",
+    tasks:[{id:"rehearse",priority:"P1",title:"Rehearse the down-migration",detail:"Prod-sized copy. Record timing and row counts in the ack."}],
+    specs:{policy:"rollback-rehearsal",applies_to:["users","sessions"]},
+    createdAt:"2026-08-18T11:20:00.000Z", updatedAt:"2026-08-18T11:31:44.000Z",
+    acks:[{at:"2026-08-18T11:31:44.000Z",by:"builder",status:"received",note:"Understood. Adding it to the migration checklist."}] },
+
+  { id:"relay_20260817_ingest_indexer_backfill", from:"ingest", fromTitle:"Ingest Worker",
+    to:"indexer", toTitle:"Index Worker", department:"DATA", priority:"P1", status:"building",
+    title:"Backfill the search index for Q2 documents",
+    body:"41,000 documents from Q2 were ingested before the index schema changed. They need reindexing under the new analyzer.",
+    tasks:[{id:"reindex",priority:"P1",title:"Reindex Q2",detail:"New analyzer. Throttle to 200 docs/s so live queries stay responsive."}],
+    specs:{documents:41000,quarter:"2026-Q2",analyzer:"v3"},
+    createdAt:"2026-08-17T15:02:00.000Z", updatedAt:"2026-08-17T15:09:03.000Z",
+    acks:[{at:"2026-08-17T15:09:03.000Z",by:"indexer",status:"building",note:"Started. ~57min at the throttled rate."}] },
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const STATUSES = ["pending","received","building","shipped","blocked"];
+const STALL_MS = 24 * 60 * 60 * 1000;
+
+let relays = [];
+let selected = null;
+
+const isStalled = (r) =>
+  r.priority === "P0" && !(r.acks || []).length &&
+  Date.now() - new Date(r.createdAt).getTime() > STALL_MS;
+
+const when = (iso) => {
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso) : d.toISOString().replace("T", " ").slice(0, 16) + "Z";
+};
+
+function haystack(r){
+  return [r.title, r.body, r.from, r.to, r.fromTitle, r.toTitle, r.department, r.id,
+    ...(r.tasks || []).flatMap((t) => [t.title, t.detail]),
+    ...(r.acks || []).map((a) => `${a.by} ${a.note || ""}`),
+    JSON.stringify(r.specs || {})].join(" ").toLowerCase();
+}
+
+function visible(){
+  const q = $("q").value.trim().toLowerCase();
+  const st = $("fStatus").value, ag = $("fAgent").value, pr = $("fPrio").value;
+  return relays.filter((r) =>
+    (!st || r.status === st) &&
+    (!ag || r.from === ag || r.to === ag) &&
+    (!pr || r.priority === pr) &&
+    (!q || haystack(r).includes(q)));
+}
+
+function renderStats(){
+  const open = relays.filter((r) => r.status !== "shipped").length;
+  const unacked = relays.filter((r) => !(r.acks || []).length).length;
+  const stalled = relays.filter(isStalled).length;
+  const receipts = relays.reduce((n, r) => n + (r.acks || []).length, 0);
+  $("stats").innerHTML = [
+    ["Envelopes", relays.length, false],
+    ["Open", open, false],
+    ["Awaiting ack", unacked, false],
+    ["Receipts", receipts, false],
+    ["Stalled P0", stalled, stalled > 0],
+  ].map(([k, v, alert]) =>
+    `<div class="stat${alert ? " alert" : ""}"><div class="k">${k}</div><div class="v">${v}</div></div>`
+  ).join("");
+}
+
+function renderList(){
+  const rows = visible();
+  $("count").textContent = `${rows.length} of ${relays.length}`;
+  if (!rows.length){ $("list").innerHTML = `<div class="empty">No envelopes match.</div>`; return; }
+  $("list").innerHTML = rows.map((r) => `
+    <button class="row" role="option" data-id="${esc(r.id)}"
+            aria-current="${r.id === selected}">
+      <div class="row-top">
+        <span class="row-route">${esc(r.from)} → ${esc(r.to)}</span>
+        <span class="${r.priority === "P0" ? "p0" : r.priority === "P1" ? "p1" : "p2"}"
+              style="font-family:var(--mono);font-size:10px">${esc(r.priority)}</span>
+      </div>
+      <div class="row-title">${esc(r.title)}</div>
+      <div class="row-meta">
+        <span class="tag s-${esc(r.status)}">${esc(r.status)}</span>
+        <span class="row-route">${(r.acks || []).length} ack${(r.acks || []).length === 1 ? "" : "s"}</span>
+        ${isStalled(r) ? '<span class="stall">⚑ stalled</span>' : ""}
+      </div>
+    </button>`).join("");
+  $("list").querySelectorAll(".row").forEach((b) =>
+    b.addEventListener("click", () => { selected = b.dataset.id; renderList(); renderDetail(); }));
+}
+
+function renderDetail(){
+  const r = relays.find((x) => x.id === selected);
+  if (!r){ $("detail").innerHTML = `<div class="empty">Select an envelope to read its receipt chain.</div>`; return; }
+  const tasks = (r.tasks || []).map((t) => `
+    <div class="task">
+      <span class="pr ${t.priority === "P0" ? "p0" : t.priority === "P1" ? "p1" : "p2"}">${esc(t.priority)}</span>
+      <span><b>${esc(t.title)}</b><span>${esc(t.detail)}</span></span>
+    </div>`).join("");
+  const acks = (r.acks || []).map((a) => `
+    <div class="ack">
+      <div class="ack-h">
+        <span class="ack-who">${esc(a.by)}</span>
+        <span class="tag s-${esc(a.status)}">${esc(a.status)}</span>
+        <span class="ack-when">${esc(when(a.at))}</span>
+      </div>
+      ${a.note ? `<div class="ack-note">${esc(a.note)}</div>` : ""}
+    </div>`).join("");
+
+  $("detail").innerHTML = `
+    <div class="d-id">${esc(r.id)}</div>
+    <div class="d-route"><b>${esc(r.fromTitle || r.from)}</b><span class="arw">→</span><b>${esc(r.toTitle || r.to)}</b></div>
+    <h1 class="d-title">${esc(r.title)}</h1>
+    <div class="row-meta" style="margin-bottom:18px">
+      <span class="tag s-${esc(r.status)}">${esc(r.status)}</span>
+      <span class="tag ${r.priority === "P0" ? "p0" : r.priority === "P1" ? "p1" : "p2"}">${esc(r.priority)}</span>
+      <span class="row-route">${esc(r.department)} · sent ${esc(when(r.createdAt))}</span>
+    </div>
+    <p class="d-body">${esc(r.body)}</p>
+    ${tasks ? `<h4>Tasks</h4>${tasks}` : ""}
+    <h4>Receipt chain</h4>
+    ${acks || '<p class="none">No acknowledgements yet. Nobody has picked this up.</p>'}
+    ${r.specs && Object.keys(r.specs).length ? `<h4>Specs</h4><pre>${esc(JSON.stringify(r.specs, null, 2))}</pre>` : ""}`;
+}
+
+function refreshFilters(){
+  const agents = [...new Set(relays.flatMap((r) => [r.from, r.to]))].filter(Boolean).sort();
+  $("fAgent").innerHTML = `<option value="">all agents</option>` +
+    agents.map((a) => `<option>${esc(a)}</option>`).join("");
+  $("fStatus").innerHTML = `<option value="">all statuses</option>` +
+    STATUSES.map((s) => `<option>${s}</option>`).join("");
+}
+
+function render(){ renderStats(); renderList(); renderDetail(); }
+
+/* Live bus: ?api=https://host/api/relay — falls back to demo data on any failure. */
+async function boot(){
+  const api = new URLSearchParams(location.search).get("api");
+  if (api){
+    try{
+      const res = await fetch(api, { headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data.relays || data.inbox || []);
+      if (!Array.isArray(list) || !list.length) throw new Error("no envelopes returned");
+      relays = list;
+      $("mode").textContent = "live";
+      $("mode").style.color = "var(--ok)";
+      $("src").textContent = api;
+      $("hint").style.display = "none";
+    } catch (err){
+      relays = DEMO;
+      $("mode").textContent = "demo data";
+      $("src").textContent = `could not reach bus — ${err.message}`;
+      $("src").style.color = "var(--stamp)";
+    }
+  } else {
+    relays = DEMO;
+  }
+  relays.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  selected = relays[0]?.id ?? null;
+  refreshFilters();
+  render();
+}
+
+["q","fStatus","fAgent","fPrio"].forEach((id) =>
+  $(id).addEventListener("input", () => { renderList(); }));
+boot();
+</script>

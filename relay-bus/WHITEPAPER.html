@@ -1,0 +1,267 @@
+<title>Relay Bus Whitepaper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --paper:#eceae4; --card:#f6f5f1; --sunk:#e3e0d8;
+    --ink:#16191d; --ink-2:#4a4f57; --ink-3:#7b8089;
+    --rule:#d3cfc4; --rule-2:#c2bdaf;
+    --wire:#2d4f6b; --stamp:#9c3b28; --ok:#3f6b4a; --warn:#8a6d1f;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#101316; --card:#171b1f; --sunk:#0b0d10;
+      --ink:#e6e3db; --ink-2:#a2a7ae; --ink-3:#6f757d;
+      --rule:#272c32; --rule-2:#333941;
+      --wire:#79aed4; --stamp:#d97757; --ok:#7fb98d; --warn:#d4b155;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#101316; --card:#171b1f; --sunk:#0b0d10;
+    --ink:#e6e3db; --ink-2:#a2a7ae; --ink-3:#6f757d;
+    --rule:#272c32; --rule-2:#333941;
+    --wire:#79aed4; --stamp:#d97757; --ok:#7fb98d; --warn:#d4b155;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
+    line-height:1.72;-webkit-font-smoothing:antialiased;font-size:16.5px}
+  .wrap{max-width:820px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+
+  .masthead{border-bottom:1px solid var(--rule);background:var(--card);margin-bottom:clamp(30px,6vw,60px)}
+  .masthead .wrap{padding:18px 0;display:flex;justify-content:space-between;
+    align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+  .logo span{color:var(--stamp)}
+  .mast-meta{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-3)}
+
+  h1{font-family:var(--sans);font-size:clamp(28px,5vw,44px);line-height:1.1;
+    letter-spacing:-.025em;margin:0 0 10px;font-weight:700;text-wrap:balance}
+  .sub{font-family:var(--sans);color:var(--ink-2);font-size:clamp(15px,2vw,18px);
+    margin:0 0 8px;max-width:56ch}
+  .docmeta{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-3);margin-top:20px;
+    padding-top:16px;border-top:1px solid var(--rule)}
+
+  h2{font-family:var(--sans);font-size:clamp(19px,2.8vw,25px);letter-spacing:-.015em;
+    margin:clamp(38px,6vw,60px) 0 6px;font-weight:700;text-wrap:balance;
+    padding-top:22px;border-top:1px solid var(--rule)}
+  h2 .num{font-family:var(--mono);font-size:11px;color:var(--stamp);
+    letter-spacing:.16em;display:block;margin-bottom:8px;font-weight:400}
+  h3{font-family:var(--sans);font-size:16.5px;font-weight:650;margin:26px 0 6px;letter-spacing:-.005em}
+  p{margin:0 0 15px}
+  .lead{font-size:17.5px;color:var(--ink-2)}
+  strong{font-weight:650}
+  code{font-family:var(--mono);font-size:.88em;background:var(--sunk);
+    padding:1px 5px;border:1px solid var(--rule)}
+
+  .callout{background:var(--card);border-left:3px solid var(--stamp);
+    padding:18px 22px;margin:24px 0}
+  .callout.good{border-left-color:var(--ok)}
+  .callout.warn{border-left-color:var(--warn)}
+  .callout p:last-child{margin-bottom:0}
+  .callout .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--stamp);margin-bottom:8px;display:block}
+  .callout.good .lbl{color:var(--ok)}
+  .callout.warn .lbl{color:var(--warn)}
+
+  .scroll{overflow-x:auto;margin:20px 0}
+  table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14.5px}
+  caption{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-3);text-align:left;padding-bottom:10px}
+  th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--rule);vertical-align:top}
+  thead th{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:400}
+  tbody th{font-weight:650}
+  td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hi{color:var(--stamp);font-weight:650}
+  .dim{color:var(--ink-3)}
+
+  ul,ol{margin:0 0 15px;padding-left:22px}
+  li{margin-bottom:7px}
+  a{color:var(--wire)}
+
+  .val{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:24px 0}
+  @media(min-width:720px){.val{grid-template-columns:repeat(4,1fr)}}
+  .vcell{background:var(--card);padding:18px 16px}
+  .vcell .stage{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+  .vcell .amt{font-family:var(--sans);font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+  .vcell.now{background:var(--sunk)}
+  .vcell.now .amt{color:var(--stamp)}
+  .vcell .cond{font-size:13px;color:var(--ink-2);font-family:var(--sans);line-height:1.5}
+
+  footer{margin-top:60px;padding:24px 0 50px;border-top:1px solid var(--rule);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <span class="logo">RELAY<span>·</span>BUS</span>
+    <span class="mast-meta">Whitepaper · v1 · Aug 2026</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h1>Relay Bus: Auditable Coordination for Multi-Agent Systems</h1>
+  <p class="sub">A file-native coordination substrate where the audit trail is the primary artifact rather than a byproduct — and an honest assessment of what that is worth.</p>
+  <div class="docmeta">
+    MUDD Recordz Redux LLC · Prepared 20 Aug 2026 · Pre-revenue · Not investment advice
+  </div>
+
+  <h2><span class="num">01</span>Abstract</h2>
+  <p class="lead">Multi-agent systems fail in a specific way: an agent reports what it believes it did, and no independent record exists to check that belief against. Relay Bus inverts the usual priority. Coordination messages are durable, human-readable files that are never overwritten, and acknowledgements append rather than replace. The log is not instrumentation bolted onto the system — the log <em>is</em> the system.</p>
+  <p>This paper describes the design, situates it against existing work (including close prior art), identifies the regulatory driver that gives it commercial urgency, and states a defensible valuation range. That range is deliberately unflattering at the current stage, because the same discipline the software enforces is the one this document is written under.</p>
+
+  <h2><span class="num">02</span>Problem</h2>
+
+  <h3>2.1 The technical problem</h3>
+  <p>When several agents collaborate — a planner delegating to a builder, a builder handing to a reviewer — the coordination is usually ephemeral. Messages pass through a queue and are consumed. Traces land in an observability platform optimised for aggregate dashboards rather than for reconstructing one decision. When a system produces a wrong result, the question "which agent decided this, on what basis, and who signed off?" often cannot be answered from the artifacts that remain.</p>
+  <p>Existing observability tooling records what a model was <em>asked</em> and what it <em>returned</em>. It rarely records the accountability chain: who accepted the work, who marked it shipped, and who declined to promote it and why.</p>
+
+  <h3>2.2 The regulatory problem</h3>
+  <p>This stopped being a matter of engineering taste on <strong>2 August 2026</strong>, when the EU AI Act's high-risk obligations under Annex III reached full enforcement.</p>
+  <div class="callout">
+    <span class="lbl">Article 12 — what the law now requires</span>
+    <p>Automatic logging of events relevant to risk identification and traceability; a <strong>queryable record</strong> of AI-driven decisions, including whether each governance intervention was a hard or soft gate; logs that are <strong>tamper-evident</strong>; retention of <strong>at least 6 months</strong>, extending to 24 months for biometric and law-enforcement systems.</p>
+  </div>
+  <p>Organisations deploying agents in employment, lending, healthcare, essential services, law enforcement, or critical infrastructure are now subject to these requirements. As practitioners have noted, regulators do not ask for documentation — they ask for evidence that the documentation reflects what was actually running in production at the moment of the audit.</p>
+  <p>An append-only, human-readable, per-decision receipt chain is close to a literal implementation of that requirement.</p>
+
+  <h2><span class="num">03</span>Design</h2>
+  <p>An envelope is a JSON file in a directory. There is no broker, no daemon, and no database. If the directory is a git repository, history, review, blame, and rollback are inherited from git, and any machine that can clone the repository is a participant — a local agent, a CI job, a cloud worker, or a human with a text editor.</p>
+
+  <h3>3.1 The envelope</h3>
+  <p>Each envelope carries a routing header (<code>from</code>, <code>to</code>, <code>department</code>, <code>priority</code>), a human-readable <code>body</code>, a machine-readable <code>specs</code> object, an optional task list, and an <code>acks</code> array. The dual body/specs structure is deliberate: a year later, the machine half is still parseable and the human half still explains why.</p>
+
+  <h3>3.2 Five invariants</h3>
+  <p>Each exists to prevent a specific way audit trails decay.</p>
+  <div class="scroll">
+    <table>
+      <caption>Invariants and the failure each prevents</caption>
+      <thead><tr><th>Invariant</th><th>Failure prevented</th></tr></thead>
+      <tbody>
+        <tr><th>Envelopes are never overwritten</th><td>Silent revision of history. A duplicate id is refused; corrections are new envelopes referencing the old.</td></tr>
+        <tr><th>Acks append, never replace</th><td>Loss of intermediate state — the "received then blocked then shipped" sequence survives intact.</td></tr>
+        <tr><th>Writes are atomic (write-then-rename)</th><td>A concurrent reader observing a half-written envelope.</td></tr>
+        <tr><th>Ids are path-validated</th><td>Directory traversal, since ids arrive over HTTP.</td></tr>
+        <tr><th>Corrupt files are skipped, not thrown</th><td>One malformed envelope disabling the entire listing.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.3 What it is not</h3>
+  <p>Relay Bus is not a message queue and does not compete with one on throughput. A queue is engineered to deliver and forget, at millions of messages per second. Relay Bus is engineered to keep, at thousands. Systems that need both should use both.</p>
+
+  <h2><span class="num">04</span>Prior art — stated plainly</h2>
+  <div class="callout warn">
+    <span class="lbl">The core idea is not novel</span>
+    <p>File-based agent coordination has been independently implemented several times. <strong>agent-message-queue</strong> uses Maildir-style atomic delivery with no server, daemon, or database, explicitly designed so messages can be inspected with <code>cat</code>, grepped, and versioned with git. <strong>MCP Agent Mail</strong> combines git for durable, diffable, human-reviewable artifacts with SQLite for indexing, and adds TTL-based file reservations. A Claude Code <strong>Message Bus skill</strong> implements file-based message logging with worker heartbeats and atomic locking.</p>
+  </div>
+  <p>Any valuation that treats the core primitive as proprietary is wrong. Convergent design by multiple independent teams is evidence the approach is sound — and simultaneously evidence that it is not defensible on its own.</p>
+
+  <h3>4.1 Where the differentiation actually is</h3>
+  <p>Three things distinguish this implementation, and none of them is the file-based substrate:</p>
+  <ol>
+    <li><strong>The ack chain is a first-class, appending structure</strong>, not a status field. Peers record intermediate refusals with reasons. The most valuable envelope in the reference set is one where an agent declined to promote a migration because it had inferred an undocumented bit mapping and said so. Systems that store only final state cannot represent that.</li>
+    <li><strong>The invariants are enforced in code</strong>, not left to convention — duplicate ids refused, atomic writes, appending acks.</li>
+    <li><strong>The commercial layer targets compliance, not convenience.</strong> Signed chains, WORM retention, audit export, and redaction-preserving-integrity map onto Article 12 rather than onto developer ergonomics.</li>
+  </ol>
+  <p>The strategic conclusion follows: the free core is table stakes and will be commoditised by the projects above. <strong>The business is the compliance layer.</strong></p>
+
+  <h2><span class="num">05</span>Market comparables</h2>
+  <p>The adjacent category — LLM and agent observability — is well funded, which establishes the ceiling of the opportunity without saying anything about this entrant's current worth.</p>
+  <div class="scroll">
+    <table>
+      <caption>Adjacent category, publicly reported</caption>
+      <thead><tr><th>Company</th><th>Event</th><th class="n">Valuation</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><th>Braintrust</th><td>$80M Series B (Iconiq, a16z, Greylock)</td><td class="n">$800M</td><td class="dim">Customers incl. Notion, Replit, Cloudflare, Ramp, Dropbox</td></tr>
+        <tr><th>Langfuse</th><td>$50M Series B (Lightspeed)</td><td class="n">~$400M</td><td class="dim">Open-core, MIT licensed. Reported acquired by ClickHouse in 2026 — the two reports are hard to reconcile and are cited as-is.</td></tr>
+        <tr><th>Langfuse (2023)</th><td>Seed (Lightspeed, YC W23)</td><td class="n">$4M raised</td><td class="dim">The relevant comparable: same open-core model, at inception</td></tr>
+        <tr><th>LangSmith</th><td>Commercial tiers</td><td class="n">$39/seat/mo</td><td class="dim">Direct pricing anchor for the Team tier</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Two conclusions. The category ceiling is in the hundreds of millions and is proven, not speculative. And Langfuse — the closest business-model analogue — raised $4M at seed <em>with</em> a working product, YC backing, and early traction. That is the realistic shape of a first round, not a headline valuation.</p>
+
+  <h2><span class="num">06</span>Valuation</h2>
+  <p>Valuation is stated by stage, because the honest answer changes by orders of magnitude depending on one variable: <strong>whether anyone uses it.</strong></p>
+
+  <div class="val">
+    <div class="vcell now">
+      <div class="stage">Today · actual</div>
+      <div class="amt">$5K – $25K</div>
+      <div class="cond">Pre-revenue, unpublished, zero users, with known prior art. This is the value of a clean, documented, working artifact — what it would cost a competent team to reproduce, which is the ceiling a buyer will pay.</div>
+    </div>
+    <div class="vcell">
+      <div class="stage">Adopted</div>
+      <div class="amt">$250K – $1M</div>
+      <div class="cond">Published, ~500–1,000 GitHub stars, a handful of teams in production. Stars function as the category's validation metric. Still pre-revenue, now with evidence of demand.</div>
+    </div>
+    <div class="vcell">
+      <div class="stage">Revenue</div>
+      <div class="amt">$2M – $8M</div>
+      <div class="cond">$10–30K MRR from the compliance tier. Standard early-SaaS multiples apply. This is roughly where a seed round becomes available on comparable terms to Langfuse's.</div>
+    </div>
+    <div class="vcell">
+      <div class="stage">Category</div>
+      <div class="amt">$100M+</div>
+      <div class="cond">The proven ceiling, held by funded incumbents with enterprise logos. Reachable in principle; not a forecast, and not a number to quote.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="lbl">The honest figure</span>
+    <p>As of 20 August 2026, Relay Bus is worth <strong>between five and twenty-five thousand dollars</strong>. Not millions. The gap between that and the category ceiling is not closed by the code — it is closed by users, and the code is already good enough to start closing it.</p>
+  </div>
+
+  <h3>6.1 What moves the number</h3>
+  <p>In order of leverage, and each is a receipt rather than an argument:</p>
+  <ol>
+    <li><strong>Publish it.</strong> Zero cost. An unpublished package is worth approximately nothing regardless of quality, and the name is currently unclaimed.</li>
+    <li><strong>One compliance customer.</strong> A single organisation under Article 12 paying for signed chains and audit export validates the entire thesis and is worth more than a thousand casual installs.</li>
+    <li><strong>Adoption evidence.</strong> Stars, installs, and a third-party production reference.</li>
+    <li><strong>Ship the console.</strong> It exists and is functional. It is the artifact that makes the Team tier purchasable rather than notional.</li>
+  </ol>
+
+  <h2><span class="num">07</span>Risks</h2>
+  <ul>
+    <li><strong>Commoditisation of the core.</strong> Multiple free implementations exist. The core cannot be the moat.</li>
+    <li><strong>Incumbent expansion.</strong> Braintrust or a ClickHouse-backed Langfuse could add tamper-evident receipt chains as a feature. They have the customers already.</li>
+    <li><strong>Scale ceiling.</strong> Directory listing degrades past a few thousand envelopes; sharding is documented but is real engineering the incumbents have already solved.</li>
+    <li><strong>Compliance is a trust purchase.</strong> Enterprises buying an audit substrate buy vendor durability alongside software. A single-operator project is a procurement obstacle regardless of code quality.</li>
+    <li><strong>Regulatory timing cuts both ways.</strong> The Article 12 deadline has passed; buyers who needed a solution have started choosing. The window is open but it is not early.</li>
+  </ul>
+
+  <h2><span class="num">08</span>Conclusion</h2>
+  <p>Relay Bus implements a sound and independently-converged idea with unusual discipline, and its commercial layer aligns with a legal requirement that became enforceable eighteen days before this document was written. That combination is genuinely favourable.</p>
+  <p>It is also, today, an unpublished package with no users, and is worth what an unpublished package with no users is worth. Both statements are true, and stating only the first would be the kind of unbacked claim the software itself exists to make impossible.</p>
+  <p><strong>The distance between $25,000 and the category ceiling is measured in users, not in code.</strong> The code is done.</p>
+
+  <h2><span class="num">09</span>Sources</h2>
+  <ul>
+    <li><a href="https://www.marktechpost.com/2026/08/09/top-llm-observability-and-evaluation-platforms-in-2026-langfuse-langsmith-braintrust-arize-and-more-compared/">Top LLM Observability and Evaluation Platforms in 2026 — MarkTechPost</a></li>
+    <li><a href="https://presenc.ai/research/ai-agent-infrastructure-startups-2026">AI Agent Infrastructure Startups Landscape — Presenc AI</a></li>
+    <li><a href="https://langfuse.com/blog/announcing-our-seed-round">Langfuse raises $4M — Langfuse</a></li>
+    <li><a href="https://www.orrick.com/en/News/2026/01/Open-source-LLM-Observability-Langfuse-Acquired-by-ClickHouse-Inc">Langfuse Acquired by ClickHouse — Orrick</a></li>
+    <li><a href="https://callsphere.ai/blog/langfuse-raises-50m-series-b-ai-agent-observability">Langfuse Raises $50M Series B — Callsphere</a></li>
+    <li><a href="https://github.com/avivsinai/agent-message-queue">agent-message-queue — GitHub</a></li>
+    <li><a href="https://github.com/dicklesworthstone/mcp_agent_mail">mcp_agent_mail — GitHub</a></li>
+    <li><a href="https://munderdiffl.in/blog/file-based-coordination-vs-message-queues/">File-Based Coordination vs Message Queues for AI Agents</a></li>
+    <li><a href="https://www.raconteur.net/global-business/eu-ai-act-compliance-a-technical-audit-guide-for-the-2026-deadline">EU AI Act Compliance: a technical audit guide for the 2026 deadline — Raconteur</a></li>
+    <li><a href="https://dev.to/igorganapolsky/your-compliance-team-will-ask-for-an-ai-agent-audit-trail-before-august-2-heres-the-part-most-h2n">Your compliance team will ask for an AI agent audit trail before August 2 — DEV</a></li>
+    <li><a href="https://salt.security/eu-ai-act-compliance">EU AI Act Compliance 2026 — Salt Security</a></li>
+    <li><a href="https://exitbid.io/blog/how-to-value-a-pre-revenue-project">How Much Is a Pre-Revenue Project Worth? 2026 Valuation Guide</a></li>
+  </ul>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    Relay Bus Whitepaper v1 · MUDD Recordz Redux LLC · 20 Aug 2026 · Receipts, not recounts
+  </div>
+</footer>

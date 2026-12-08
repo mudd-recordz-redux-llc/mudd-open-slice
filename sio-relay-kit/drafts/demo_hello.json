@@ -1,0 +1,21 @@
+{
+  "id": "relay_20261208_teal_hymn_hellofromthedemo",
+  "from": "teal",
+  "fromTitle": "teal",
+  "to": "hymn",
+  "toTitle": "hymn",
+  "department": "IT",
+  "priority": "P2",
+  "status": "pending",
+  "title": "Hello from the demo",
+  "body": "This envelope was made by the demo script. It is a draft: nothing has happened yet, so in SIO it is still o — potential.",
+  "tasks": [],
+  "createdAt": "2026-12-08T14:28:26.789Z",
+  "updatedAt": "2026-12-08T14:28:26.789Z",
+  "acks": [],
+  "sio": {
+    "alphabet": "x = actualized · o = potential",
+    "mark": "o—relay_20261208_teal_hymn_hellofromthedemo—o",
+    "note": "SIO is a human reading layer; this JSON stays the machine record."
+  }
+}

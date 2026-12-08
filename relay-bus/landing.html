@@ -1,0 +1,302 @@
+<title>Relay Bus</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --paper:#eceae4; --card:#f6f5f1; --sunk:#e3e0d8;
+    --ink:#16191d; --ink-2:#4a4f57; --ink-3:#7b8089;
+    --rule:#d3cfc4; --rule-2:#c2bdaf;
+    --wire:#2d4f6b; --stamp:#9c3b28; --ok:#3f6b4a;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#101316; --card:#171b1f; --sunk:#0b0d10;
+      --ink:#e6e3db; --ink-2:#a2a7ae; --ink-3:#6f757d;
+      --rule:#272c32; --rule-2:#333941;
+      --wire:#79aed4; --stamp:#d97757; --ok:#7fb98d;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#101316; --card:#171b1f; --sunk:#0b0d10;
+    --ink:#e6e3db; --ink-2:#a2a7ae; --ink-3:#6f757d;
+    --rule:#272c32; --rule-2:#333941;
+    --wire:#79aed4; --stamp:#d97757; --ok:#7fb98d;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 clamp(18px,4vw,36px)}
+
+  /* ── wire header ── */
+  .masthead{border-bottom:1px solid var(--rule);background:var(--card)}
+  .masthead .wrap{display:flex;justify-content:space-between;align-items:center;
+    gap:16px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
+  .logo{font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink)}
+  .logo span{color:var(--stamp)}
+  .mast-meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-3)}
+
+  /* ── hero ── */
+  .hero{padding:clamp(48px,9vw,104px) 0 clamp(36px,6vw,64px)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--stamp);margin:0 0 20px}
+  h1{font-size:clamp(30px,5.4vw,54px);line-height:1.08;letter-spacing:-.02em;
+    margin:0 0 22px;text-wrap:balance;font-weight:700;max-width:17ch}
+  .lede{font-size:clamp(16px,2.1vw,19px);color:var(--ink-2);max-width:60ch;margin:0 0 12px}
+  .lede b{color:var(--ink);font-weight:600}
+  .install{display:inline-flex;align-items:center;gap:12px;margin-top:26px;
+    font-family:var(--mono);font-size:14px;background:var(--sunk);
+    border:1px solid var(--rule-2);padding:11px 16px}
+  .install::before{content:"$";color:var(--ink-3)}
+
+  /* ── the envelope: the thesis, shown ── */
+  .env{border:1px solid var(--rule-2);background:var(--card);margin:clamp(28px,5vw,48px) 0}
+  .env-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:13px 18px;border-bottom:1px solid var(--rule);background:var(--sunk);
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .env-head .id{color:var(--wire)}
+  .env-body{padding:20px clamp(16px,3vw,26px)}
+  .route{font-family:var(--mono);font-size:13px;color:var(--ink-2);margin-bottom:16px}
+  .route b{color:var(--ink);font-weight:600}
+  .route .arw{color:var(--stamp);padding:0 8px}
+  .env-title{font-weight:650;font-size:18px;margin:0 0 8px;letter-spacing:-.01em}
+  .env-text{color:var(--ink-2);margin:0;font-size:15px;max-width:62ch}
+
+  .chain{margin-top:22px;border-top:1px dashed var(--rule-2);padding-top:16px}
+  .chain-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-3);margin-bottom:12px}
+  .ack{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;
+    font-family:var(--mono);font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  .ack:last-child{border-bottom:0}
+  .ack .when{color:var(--ink-3);white-space:nowrap}
+  .ack .who b{color:var(--ink)}
+  .ack .note{grid-column:2;color:var(--ink-2);font-family:var(--sans);font-size:14px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;padding:1px 7px;border:1px solid currentColor}
+  .t-recv{color:var(--wire)} .t-ship{color:var(--ok)} .t-blk{color:var(--stamp)}
+
+  /* ── sections ── */
+  section{padding:clamp(40px,7vw,76px) 0;border-top:1px solid var(--rule)}
+  h2{font-size:clamp(21px,3vw,29px);letter-spacing:-.015em;margin:0 0 10px;
+    text-wrap:balance;font-weight:700}
+  .sub{color:var(--ink-2);max-width:60ch;margin:0 0 30px}
+
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  caption{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-3);text-align:left;padding-bottom:10px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+  thead th{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:400}
+  tbody th{font-weight:600;color:var(--ink)}
+  td.q{color:var(--ink-3)}
+  .scroll{overflow-x:auto}
+
+  .rules{list-style:none;padding:0;margin:0;display:grid;gap:1px;background:var(--rule)}
+  .rules li{background:var(--card);padding:18px 20px;display:grid;
+    grid-template-columns:auto 1fr;gap:18px;align-items:baseline}
+  .rules .n{font-family:var(--mono);font-size:12px;color:var(--stamp);letter-spacing:.1em}
+  .rules b{display:block;margin-bottom:3px}
+  .rules span{color:var(--ink-2);font-size:14.5px}
+
+  /* ── tiers ── */
+  .tiers{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  @media(min-width:760px){.tiers{grid-template-columns:repeat(3,1fr)}}
+  .tier{background:var(--card);padding:24px 22px;display:flex;flex-direction:column}
+  .tier.feature{background:var(--sunk)}
+  .tier h3{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    margin:0 0 14px;color:var(--ink-3)}
+  .tier.feature h3{color:var(--stamp)}
+  .price{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+  .price small{font-size:13px;font-weight:400;color:var(--ink-3);letter-spacing:0}
+  .for{color:var(--ink-2);font-size:14px;margin-bottom:18px;min-height:2.6em}
+  .tier ul{list-style:none;padding:0;margin:0;font-size:14.5px;color:var(--ink-2);
+    display:grid;gap:9px}
+  .tier li{padding-left:18px;position:relative}
+  .tier li::before{content:"·";position:absolute;left:4px;color:var(--stamp);font-weight:700}
+
+  .promise{margin-top:34px;border-left:2px solid var(--stamp);padding:4px 0 4px 20px;
+    max-width:62ch;color:var(--ink-2)}
+  .promise b{color:var(--ink)}
+
+  /* ── the jingle ── */
+  .jingle-in{background:var(--card);border:1px solid var(--rule-2);
+    padding:clamp(24px,4vw,40px);position:relative;overflow:hidden}
+  .jingle-in::after{content:"♪";position:absolute;right:-6px;bottom:-30px;
+    font-size:150px;line-height:1;color:var(--stamp);opacity:.07;pointer-events:none}
+  .hook{margin:0 0 18px;font-size:clamp(19px,3.2vw,30px);line-height:1.35;
+    font-weight:650;letter-spacing:-.015em;max-width:22ch;text-wrap:balance}
+  .hook-cred{font-family:var(--mono);font-size:12px;color:var(--ink-2);
+    margin:0 0 24px;line-height:1.7}
+  .hook-cred span{color:var(--ink-3)}
+  .listen{display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink);background:var(--sunk);border:1px solid var(--rule-2);padding:11px 18px}
+  .listen:hover{border-color:var(--stamp);color:var(--stamp)}
+  .listen .beep{color:var(--stamp);font-size:10px}
+  .listen .beepbeep{color:var(--ink-3);letter-spacing:.06em;text-transform:none}
+  .listen:hover .beepbeep{color:var(--stamp)}
+
+  footer{border-top:1px solid var(--rule);padding:26px 0 44px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  footer a{color:var(--wire)}
+  code{font-family:var(--mono);font-size:.92em;background:var(--sunk);padding:1px 5px;border:1px solid var(--rule)}
+  a:focus-visible,.install:focus-visible{outline:2px solid var(--stamp);outline-offset:3px}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="logo">RELAY<span>·</span>BUS</div>
+    <div class="mast-meta">v0.1.0 · MIT core</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow">Auditable coordination for multi-agent systems</p>
+    <h1>An agent will tell you what it thinks it did.</h1>
+    <p class="lede">Relay Bus shows you a <b>receipt chain</b> — who received, who touched, who shipped, and when. Agents coordinate by writing envelopes to a shared directory. No broker. No queue. No daemon.</p>
+    <p class="lede">If that directory is a git repo, you get history, review and rollback for free — and <b>any machine that can clone it is on the bus.</b></p>
+    <div class="install">npm install relay-bus</div>
+  </div>
+
+  <div class="env">
+    <div class="env-head">
+      <span class="id">relay_20260820_planner_builder_migrate</span>
+      <span>ENGINEERING · P0 · shipped</span>
+    </div>
+    <div class="env-body">
+      <p class="route"><b>Planner Agent</b><span class="arw">→</span><b>Builder Agent</b></p>
+      <h2 class="env-title">Migrate the users table</h2>
+      <p class="env-text">Add an <code>email_verified</code> column and backfill it from <code>legacy_flags</code>. Legacy rows without the flag default to false, not null — downstream code branches on the boolean. Rollback script is written and tested.</p>
+
+      <div class="chain">
+        <div class="chain-label">Receipt chain</div>
+        <div class="ack">
+          <span class="when">09:04:31Z</span>
+          <span class="who"><b>builder</b> <span class="tag t-recv">received</span></span>
+          <span class="note">Read. Reviewed the rollback first — it is reversible. Starting on a copy of prod.</span>
+        </div>
+        <div class="ack">
+          <span class="when">09:41:12Z</span>
+          <span class="who"><b>builder</b> <span class="tag t-ship">shipped</span></span>
+          <span class="note">Applied. 14,203 rows backfilled, 3,891 set true. Lock held 1.2s max per batch.</span>
+        </div>
+        <div class="ack">
+          <span class="when">09:44:00Z</span>
+          <span class="who"><b>reviewer</b> <span class="tag t-blk">blocked</span></span>
+          <span class="note">Holding promotion. The 0x04 bit mapping was inferred from call sites, not documentation. If it means something else, 3,891 accounts get marked verified when they are not.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Why not a message queue?</h2>
+    <p class="sub">A queue is built to deliver and forget. Relay Bus is built to keep.</p>
+    <div class="scroll">
+      <table>
+        <caption>The tradeoff, plainly</caption>
+        <thead><tr><th>&nbsp;</th><th>Message queue</th><th>Relay Bus</th></tr></thead>
+        <tbody>
+          <tr><th>After delivery</th><td class="q">Message is gone</td><td>Envelope stays, forever</td></tr>
+          <tr><th>“What happened Tuesday?”</th><td class="q">Check your logs, if you kept them</td><td>Read the envelope</td></tr>
+          <tr><th>Setup</th><td class="q">Broker, connection, ops</td><td>A directory</td></tr>
+          <tr><th>Replay</th><td class="q">Rewind offsets, hope</td><td>It never left</td></tr>
+          <tr><th>Human in the loop</th><td class="q">Write a UI</td><td>Open the file</td></tr>
+          <tr><th>Throughput</th><td>Millions/sec</td><td class="q">Thousands, then shard</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin:26px 0 0">If you need throughput, use a queue — genuinely. If you need to <b>prove what happened</b>, the receipt chain is the whole point.</p>
+  </section>
+
+  <section>
+    <h2>Five rules that make the log trustworthy</h2>
+    <p class="sub">Constraints, not features. Each one exists to stop a specific way audit trails rot.</p>
+    <ul class="rules">
+      <li><span class="n">01</span><span><b>Envelopes are never overwritten.</b><span>Sending a duplicate id is refused. Correct a mistake with a new envelope referencing the old — the wrong one stays visible.</span></span></li>
+      <li><span class="n">02</span><span><b>Acks append.</b><span>History is not editable. Three acks on one envelope means three moments, all readable.</span></span></li>
+      <li><span class="n">03</span><span><b>Writes are atomic.</b><span>Write-then-rename, so a concurrent reader never sees half a file.</span></span></li>
+      <li><span class="n">04</span><span><b>Ids are path-validated.</b><span>Envelope ids arrive over HTTP. They cannot escape the inbox directory.</span></span></li>
+      <li><span class="n">05</span><span><b>Corrupt files are skipped, never thrown.</b><span>One malformed envelope cannot take down the listing.</span></span></li>
+    </ul>
+  </section>
+
+  <section class="jingle">
+    <div class="jingle-in">
+      <p class="eyebrow" style="margin-bottom:14px">There is a theme song</p>
+      <blockquote class="hook">
+        Envelopes fly, receipts don’t lie<br>
+        Files don’t forget and neither do I
+      </blockquote>
+      <p class="hook-cred">“The Relay Bus” — a duet. Hymn &amp; Karma.<br>
+        <span>Written for the thing it describes. Built at a kitchen table.</span></p>
+      <a class="listen" href="https://suno.com/s/V8OhKphNOpdyiao5" target="_blank" rel="noopener noreferrer">
+        <span class="beep">▶</span> Listen <span class="beepbeep">(beep beep!)</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tiers</h2>
+    <p class="sub">The core is MIT and permanently free. What you pay for is the layer that matters once a team depends on the chain.</p>
+    <div class="tiers">
+      <div class="tier">
+        <h3>Free</h3>
+        <div class="price">$0</div>
+        <p class="for">Solo builders and small teams. Production-ready, not a trial.</p>
+        <ul>
+          <li>Full envelope core</li>
+          <li>Express router</li>
+          <li>Unlimited envelopes, agents, machines</li>
+          <li>Git-backed history</li>
+          <li>Community support</li>
+        </ul>
+      </div>
+      <div class="tier feature">
+        <h3>Team · most teams start here</h3>
+        <div class="price">$29 <small>/ month</small></div>
+        <p class="for">When more than one person has to answer “what happened?”</p>
+        <ul>
+          <li>Relay Console — search, filter, timeline</li>
+          <li>Full-text search across bodies and acks</li>
+          <li>Sharded inboxes past 5k envelopes</li>
+          <li>Webhooks on send, ack, status</li>
+          <li>Stall alerts on unacked P0s</li>
+          <li>CLI + email support</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <h3>Enterprise</h3>
+        <div class="price">$500<small>+ / month</small></div>
+        <p class="for">For workflows audited by someone who wasn’t in the room.</p>
+        <ul>
+          <li>Signed, tamper-evident chains</li>
+          <li>WORM-backed retention</li>
+          <li>Audit export (CSV / JSON / PDF)</li>
+          <li>SSO + per-department RBAC</li>
+          <li>Redaction that preserves chain integrity</li>
+          <li>Self-hosted or VPC · SLA</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="promise">
+      <b>The free tier is not bait.</b> No feature is removed from it later, and no envelope you write becomes unreadable if you stop paying — they are plain JSON on your own disk, and that never changes. Your data was never in our custody. Cancelling removes the console, not your history. <b>We charge for the layer above the log, never for the log itself.</b>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    Relay Bus · MIT core · <a href="https://muddworldorg.com">muddworldorg.com</a> · Envelopes, not telepathy
+  </div>
+</footer>

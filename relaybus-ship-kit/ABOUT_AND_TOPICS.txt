@@ -1,0 +1,7 @@
+PASTE INTO THE "ABOUT" BOX (gear icon on the repo front page):
+
+Your AI sessions keep dying. This is the folder that doesn't. One JSON envelope per handoff, append only, no server and no account. If you can see the folder, you're on the bus.
+
+PASTE INTO THE "TOPICS" FIELD (same dialog, space-separated becomes chips):
+
+ai-agents llm claude context-management handoff agent-tooling json cli python zero-dependency no-server local-first append-only audit-trail multi-agent workflow developer-tools mit-license compliance eu-ai-act provenance
