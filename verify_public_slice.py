@@ -14,8 +14,9 @@ import os
 import re
 import sys
 
+# .git is intentionally not forbidden: a fresh clone always has one. It is excluded from the file walk.
 FORBIDDEN_TOP = {
-    '.git', 'node_modules', 'dist', 'build', '.env', '.local', '.config',
+    'node_modules', 'dist', 'build', '.env', '.local', '.config',
     '.claude', 'vault', 'relays', 'inbox',
 }
 SECRET_PATTERNS = {
