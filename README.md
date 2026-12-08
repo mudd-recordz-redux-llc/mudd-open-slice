@@ -2,7 +2,7 @@
 
 The MUDD ENGINE, Relay Bus, Relaybus Ship Kit, and SIO Relay Kit: small, auditable tools for reasoning and coordination. This is the first public slice, not the full platform.
 
-**Status:** prepared 2026-12-08; publication pending; no public URL yet. This is a clean local bundle.
+**Status:** published 2026-12-08 — https://github.com/mudd-recordz-redux-llc/mudd-open-slice (tag `v0.1.0`); clean-clone verified. This is the clean slice, not the full platform.
 
 ## What is inside
 
