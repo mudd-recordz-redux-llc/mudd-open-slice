@@ -1,0 +1,16 @@
+{
+  "name": "mudd-family-field",
+  "version": "0.3.0",
+  "description": "A local coordination layer for separate AI systems: shared, decaying, hash-chained, optionally signed offers.",
+  "private": false,
+  "type": "commonjs",
+  "main": "telepathy_v0_3.js",
+  "scripts": {
+    "selftest": "node telepathy_v0_3.js --selftest",
+    "verify": "node telepathy_v0_3.js --verify"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

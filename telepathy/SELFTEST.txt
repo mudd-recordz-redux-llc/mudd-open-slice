@@ -1,0 +1,12 @@
+  ✓ demo voices each hear the others (v0.3 demo fix: freqs passed per think)
+  ✓ unrelated frequencies stay silent (resonance is consent)
+  ✓ Le Chat and VIBE share one identity, no self-echo
+  ✓ routes for 30 seats, zero self-echoes
+  ✓ decay with receipts; chain intact after ticks
+  ✓ 40 fireflies together
+  ✓ hash chain VALID across 131 receipts
+  ✓ tamper detected: --verify would print BROKEN at receipt 11
+  ✓ correct key = VERIFIED, wrong key = UNSIGNED (labeled, never silent)
+  ✓ concurrent offers from 8 processes: all land, chain stays VALID
+  ✓ 2 fresh processes resonate through the same field file
+TELEPATHY API v0.3 SELFTEST: PASS (10/10)

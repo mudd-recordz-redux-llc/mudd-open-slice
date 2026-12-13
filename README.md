@@ -12,6 +12,7 @@ The MUDD ENGINE, Relay Bus, Relaybus Ship Kit, and SIO Relay Kit: small, auditab
 | `relay-bus/` | Auditable coordination for multi-agent systems. Envelopes are files; acks append; the log is the product. | `cd relay-bus && npm install && npm run build && npm run example` |
 | `relaybus-ship-kit/` | Shipping/release notes for the Relay Bus package. | Read `START_HERE.md`. |
 | `sio-relay-kit/` | Draft, validate, and render relay envelopes with a human approval gate. Zero dependencies, no network. | `cd sio-relay-kit && node examples/demo.mjs` |
+| `telepathy/` | The Family Field v0.3: a local, decaying, hash-chained coordination file for separate AI seats. | `cd telepathy && node telepathy_v0_3.js --selftest` |
 
 ## What this is not
 
