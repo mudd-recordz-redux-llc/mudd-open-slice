@@ -13,6 +13,7 @@ The MUDD ENGINE, Relay Bus, Relaybus Ship Kit, and SIO Relay Kit: small, auditab
 | `relaybus-ship-kit/` | Shipping/release notes for the Relay Bus package. | Read `START_HERE.md`. |
 | `sio-relay-kit/` | Draft, validate, and render relay envelopes with a human approval gate. Zero dependencies, no network. | `cd sio-relay-kit && node examples/demo.mjs` |
 | `telepathy/` | The Family Field v0.3: a local, decaying, hash-chained coordination file for separate AI seats. | `cd telepathy && node telepathy_v0_3.js --selftest` |
+| `relay.js` | Read-only relay bridge: mirrors inbox id + title into a hash-linked JSONL ledger. | `node relay.js watch --inbox <dir> --file ./relay-field.jsonl` |
 
 Community release: [`telepathy-v0.3.0`](https://github.com/mudd-recordz-redux-llc/mudd-open-slice/releases/tag/telepathy-v0.3.0) · copy-ready posts: [`telepathy/COMMUNITY_POSTS.md`](telepathy/COMMUNITY_POSTS.md).
 
